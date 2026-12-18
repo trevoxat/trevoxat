@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>trevo</title>
+<style>
+  :root {
+    --abismo: #040a1c;
+    --marinho: #0a1a3f;
+    --cobalto: #16327a;
+    --bruma: #7fa6ff;
+    --gelo: #d6e4ff;
+    --linha: rgba(127,166,255,.22);
+    --tam-trevo: clamp(110px, 28vmin, 190px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--abismo); color: var(--gelo); overflow: hidden;
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  #abrir { position: absolute; opacity: 0; pointer-events: none; }
+
+  /* ---------- ABERTURA ---------- */
+  .abertura {
+    position: fixed; inset: 0; z-index: 3;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 50%, var(--marinho) 0%, var(--abismo) 70%);
+    transition: opacity 1.2s ease, visibility 0s linear 1.2s;
+    cursor: pointer;
+  }
+  .trevo-botao {
+    cursor: pointer; display: block; width: var(--tam-trevo); border-radius: 50%;
+    animation: respirar 4.5s ease-in-out infinite;
+    transition: transform .8s ease, filter .8s ease;
+  }
+  .trevo-botao svg { width: 100%; height: auto; display: block; overflow: visible; fill: #000; color: #000; stroke: none; }
+  .trevo-botao:hover { filter: drop-shadow(0 0 14px rgba(127,166,255,.55)); }
+  #abrir:focus-visible ~ .abertura .trevo-botao { outline: 2px solid var(--bruma); outline-offset: 10px; }
+  @keyframes respirar {
+    0%, 100% { transform: scale(1);    filter: drop-shadow(0 0 4px rgba(127,166,255,.25)); }
+    50%      { transform: scale(1.06); filter: drop-shadow(0 0 16px rgba(127,166,255,.5)); }
+  }
+  #abrir:checked ~ .abertura { opacity: 0; visibility: hidden; }
+  #abrir:checked ~ .abertura .trevo-botao { transform: scale(2.4); }
+  #abrir:checked ~ .espaco { opacity: 1; visibility: visible; transition-delay: .5s; }
+  #abrir:checked ~ .player { opacity: 1; pointer-events: auto; transition-delay: 1.2s; }
+
+  /* Vídeo da música: fica carregado por baixo de tudo, coberto, só para dar o som */
+  .oculto { position: fixed; left: 0; bottom: 0; width: 240px; height: 135px; z-index: 1; overflow: hidden; font-size: 1px; color: transparent; }
+  .oculto iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+  .oculto::after { content: ""; position: absolute; inset: 0; background: var(--abismo); }
+
+  /* ---------- ESPAÇO ---------- */
+  .espaco {
+    position: fixed; inset: 0; z-index: 2; display: flex; overflow: auto;
+    padding: 4vmin 4vmin calc(4vmin + 84px);
+    opacity: 0; visibility: hidden; transition: opacity 1.6s ease;
+  }
+  .coluna { margin: auto; width: min(1040px, 92vw); position: relative; }
+
+  .fundo { position: fixed; inset: 0; overflow: hidden; background: var(--abismo); z-index: -1; }
+  .fundo i { position: absolute; border-radius: 50%; filter: blur(70px); }
+  .fundo i:nth-child(1) { width: 70vmax; height: 70vmax; left: -20vmax; top: -25vmax;
+    background: radial-gradient(circle, var(--cobalto), transparent 65%); animation: deriva1 26s ease-in-out infinite alternate; }
+  .fundo i:nth-child(2) { width: 60vmax; height: 60vmax; right: -22vmax; bottom: -28vmax;
+    background: radial-gradient(circle, #0f2a66, transparent 65%); animation: deriva2 32s ease-in-out infinite alternate; }
+  @keyframes deriva1 { to { transform: translate(18vmax, 14vmax) scale(1.15); } }
+  @keyframes deriva2 { to { transform: translate(-16vmax, -12vmax) scale(1.2); } }
+  .fundo b { position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 50%;
+    background: var(--bruma); box-shadow: 0 0 8px 1px rgba(127,166,255,.7); opacity: 0; animation: subir linear infinite; }
+  .fundo b:nth-of-type(1) { left: 8%;  animation-duration: 17s; animation-delay: 0s; }
+  .fundo b:nth-of-type(2) { left: 19%; animation-duration: 23s; animation-delay: 4s; }
+  .fundo b:nth-of-type(3) { left: 31%; animation-duration: 19s; animation-delay: 9s; }
+  .fundo b:nth-of-type(4) { left: 44%; animation-duration: 26s; animation-delay: 2s; }
+  .fundo b:nth-of-type(5) { left: 57%; animation-duration: 21s; animation-delay: 7s; }
+  .fundo b:nth-of-type(6) { left: 68%; animation-duration: 24s; animation-delay: 12s; }
+  .fundo b:nth-of-type(7) { left: 79%; animation-duration: 18s; animation-delay: 5s; }
+  .fundo b:nth-of-type(8) { left: 91%; animation-duration: 27s; animation-delay: 10s; }
+  @keyframes subir {
+    0% { transform: translateY(0); opacity: 0; } 10% { opacity: .9; } 90% { opacity: .6; }
+    100% { transform: translateY(-105vh); opacity: 0; }
+  }
+
+  /* Cartão */
+  .cartao { position: relative; display: grid; grid-template-columns: .86fr 1.14fr;
+    background: linear-gradient(135deg, rgba(10,26,63,.78), rgba(4,10,28,.88));
+    border: 1px solid var(--linha); box-shadow: 0 0 60px rgba(22,50,122,.28); }
+  .esq { position: relative; display: flex; align-items: center; justify-content: center;
+    min-height: 340px; padding: 40px 0; border-right: 1px solid var(--linha); }
+  .dir { padding: clamp(26px, 5vmin, 50px); display: flex; flex-direction: column; justify-content: center; gap: 1.3rem; }
+  .canto { position: absolute; bottom: 18px; font-size: .62rem; letter-spacing: .25em; color: rgba(127,166,255,.45); font-family: Verdana, "Tiresias Screenfont", Geneva, Arial, sans-serif; }
+  .canto.d { right: 26px; }
+
+  /* Avatar com órbitas */
+  .orbita { position: relative; width: min(300px, 70%); aspect-ratio: 1; }
+  .anel { position: absolute; border-radius: 50%; border: 1px solid var(--linha); }
+  .a1 { inset: 0; }
+  .gira { position: absolute; inset: 0; animation: girar 18s linear infinite; }
+  .sat { position: absolute; inset: 0; }
+  .sat:nth-child(2) { transform: rotate(120deg); }
+  .sat:nth-child(3) { transform: rotate(240deg); }
+  .sat svg { position: absolute; left: 50%; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; overflow: visible;
+    fill: var(--bruma); color: var(--bruma); stroke: none; filter: drop-shadow(0 0 5px rgba(127,166,255,.9)); }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  .avatar { position: absolute; inset: 18%; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 40% 35%, #10265a, #030814 78%);
+    border: 2px solid rgba(127,166,255,.5); box-shadow: 0 0 30px rgba(60,110,255,.35), inset 0 0 30px rgba(0,0,0,.6); }
+  .avatar svg { overflow: visible; width: 52%; height: auto; fill: #000; color: #000; stroke: none; animation: acender 4.5s ease-in-out infinite; }
+  @keyframes acender {
+    0%, 100% { fill: #000; color: #000; filter: drop-shadow(0 0 2px rgba(77,150,255,.15)); }
+    50% { fill: #5aa2ff; color: #5aa2ff; filter: drop-shadow(0 0 8px rgba(90,162,255,.95)) drop-shadow(0 0 20px rgba(47,123,255,.7)); }
+  }
+
+  /* Nick (preto com luz azul pulsando) */
+  .nick { display: inline-block; align-self: flex-start; transform-origin: left center;
+    color: #000; font-family: "Times New Roman", Times, Georgia, serif; font-style: italic; font-weight: 400;
+    font-size: clamp(2.8rem, 8.5vmin, 4.6rem); letter-spacing: .03em; line-height: 1.1;
+    -webkit-text-stroke: 1px rgba(150,200,255,.6);
+    text-shadow: 0 0 5px rgba(105,175,255,.82), 0 0 12px rgba(70,145,255,.58), 0 0 26px rgba(47,123,255,.42); }
+  .frase { font-size: clamp(1.1rem, 2.6vmin, 1.5rem); line-height: 1.6; font-style: italic;
+    font-family: Georgia, "Times New Roman", serif; color: rgba(214,228,255,.88); }
+
+  /* ---------- PLAYER ---------- */
+  .player { position: fixed; left: 50%; bottom: 3vmin; transform: translateX(-50%); z-index: 4;
+    width: min(640px, 94vw); display: flex; align-items: center; gap: 14px;
+    padding: 10px 18px 16px 12px; border-radius: 0; overflow: hidden;
+    background: linear-gradient(135deg, rgba(10,26,63,.78), rgba(4,10,28,.88));
+    border: 1px solid var(--linha);
+    box-shadow: 0 0 60px rgba(22,50,122,.28);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    opacity: 0; pointer-events: none; transition: opacity 1.4s ease; }
+  .player button { flex: none; position: relative; display: flex; align-items: center; justify-content: center;
+    border: 0; cursor: pointer; background: transparent; color: var(--bruma); }
+  .player button:focus-visible { outline: 2px solid var(--bruma); outline-offset: 3px; border-radius: 50%; }
+
+  /* Botão redondo com anel de progresso */
+  #btn { width: 54px; height: 54px; border-radius: 50%; }
+  #btn::before { content: ""; position: absolute; inset: 7px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #10265a, #030814 80%);
+    border: 1px solid rgba(127,166,255,.5);
+    box-shadow: 0 0 12px rgba(47,123,255,.3); transition: box-shadow .3s ease, transform .3s ease; }
+  #btn:hover::before { box-shadow: 0 0 18px rgba(127,166,255,.65); transform: scale(1.05); }
+  .player.tocando #btn::before { animation: pulso 2.4s ease-in-out infinite; }
+  @keyframes pulso { 50% { box-shadow: 0 0 20px rgba(127,166,255,.7); } }
+  #btn .aro { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .aro circle { fill: none; stroke-width: 2.4; }
+  .aro .trilho { stroke: rgba(127,166,255,.2); }
+  .aro .avanco { stroke: var(--bruma); stroke-linecap: round; stroke-dasharray: 157.08; stroke-dashoffset: 157.08;
+    filter: drop-shadow(0 0 3px rgba(127,166,255,.9)); }
+  #btn .toca, #btn .pausa { position: relative; width: 16px; height: 16px; fill: currentColor; }
+  #btn .toca { margin-left: 2px; }
+  .player .pausa { display: none; } .player.tocando .pausa { display: block; } .player.tocando .toca { display: none; }
+
+  /* Textos */
+  .info { min-width: 0; flex: 0 1 170px; line-height: 1.35; }
+  .musica, .artista { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .musica { font-family: Verdana, "Tiresias Screenfont", Geneva, Arial, sans-serif; font-size: .78rem; font-weight: 400; letter-spacing: .03em; color: rgba(214,228,255,.82); }
+  .artista { font-family: Verdana, "Tiresias Screenfont", Geneva, Arial, sans-serif; font-size: .54rem;
+    letter-spacing: .18em; text-transform: uppercase; color: rgba(127,166,255,.65); }
+
+  /* Onda sonora */
+  .onda { flex: 1; min-width: 40px; display: flex; align-items: center; justify-content: center; gap: 3px; height: 28px; }
+  .onda i { width: 3px; height: 100%; border-radius: 2px; transform: scaleY(.14); opacity: .45;
+    background: linear-gradient(var(--gelo), #2f7bff); transition: transform .4s ease, opacity .4s ease; }
+  .player.tocando .onda i { opacity: 1; animation: onda .9s ease-in-out infinite alternate; }
+  .onda i:nth-child(3n) { animation-duration: .7s !important; }
+  .onda i:nth-child(3n+1) { animation-duration: 1.1s !important; }
+  .onda i:nth-child(odd) { animation-delay: -.35s !important; }
+  .onda i:nth-child(4n) { animation-delay: -.6s !important; }
+  @keyframes onda { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+
+  .tempo { flex: none; font-family: Verdana, "Tiresias Screenfont", Geneva, Arial, sans-serif;
+    font-size: .64rem; color: rgba(214,228,255,.65); letter-spacing: .05em; white-space: nowrap; }
+  .tempo em { font-style: normal; opacity: .45; margin: 0 .15em; }
+
+  #vol { width: 34px; height: 34px; border-radius: 0; color: var(--bruma); border: 1px solid var(--linha);
+    transition: background .3s ease, box-shadow .3s ease; }
+  #vol:hover { background: rgba(127,166,255,.14); box-shadow: 0 0 12px rgba(127,166,255,.4); }
+  #vol svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  #vol.mudo .ondas { display: none; }
+
+  /* Linha de avanço no fundo do player (clique para ir a outro ponto) */
+  .barra { position: absolute; left: 12px; right: 12px; bottom: 0; height: 14px; cursor: pointer; }
+  .barra::before { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 2px; border-radius: 2px; background: rgba(127,166,255,.2); }
+  .preench { position: absolute; left: 0; bottom: 4px; height: 2px; width: 0; border-radius: 2px;
+    background: linear-gradient(90deg, #2f7bff, #8cc8ff); box-shadow: 0 0 8px rgba(110,180,255,.8); }
+
+  @media (max-width: 700px) {
+    .cartao { grid-template-columns: 1fr; }
+    .esq { min-height: 250px; border-right: 0; border-bottom: 1px solid var(--linha); }
+    .onda, .tempo { display: none; }
+    .canto.d { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="trevo">
+      <path d="M0,-1.5 C-9,-5 -13,-16 -5,-19 C-2,-20 0,-17.5 0,-14.5 C0,-17.5 2,-20 5,-19 C13,-16 9,-5 0,-1.5Z"/>
+      <path d="M0,-1.5 C-9,-5 -13,-16 -5,-19 C-2,-20 0,-17.5 0,-14.5 C0,-17.5 2,-20 5,-19 C13,-16 9,-5 0,-1.5Z" transform="rotate(90)"/>
+      <path d="M0,-1.5 C-9,-5 -13,-16 -5,-19 C-2,-20 0,-17.5 0,-14.5 C0,-17.5 2,-20 5,-19 C13,-16 9,-5 0,-1.5Z" transform="rotate(180)"/>
+      <path d="M0,-1.5 C-9,-5 -13,-16 -5,-19 C-2,-20 0,-17.5 0,-14.5 C0,-17.5 2,-20 5,-19 C13,-16 9,-5 0,-1.5Z" transform="rotate(270)"/>
+      <path d="M2,4 C4,14 8,22 14,29" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </g>
+  </defs>
+</svg>
+
+<input type="checkbox" id="abrir" aria-label="Abrir o espaço">
+
+<div class="abertura">
+  <label for="abrir" class="trevo-botao" title="Clique no trevo">
+    <svg viewBox="-24 -24 48 48" role="img" aria-label="Trevo de quatro folhas. Clique para entrar"><use href="#trevo"/></svg>
+  </label>
+</div>
+
+<!-- Música (tag do xat, player invisível 000:000): tenta tocar sozinha e, se o navegador bloquear, o primeiro clique na página inicia -->
+<div class="oculto">[youtube:000:000:K533gW3boIY:autoplay=1&loop=1&playlist=K533gW3boIY&enablejsapi=1]</div>
+
+<main class="espaco">
+  <div class="fundo" aria-hidden="true">
+    <i></i><i></i>
+    <b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>
+  </div>
+
+  <div class="coluna">
+    <section class="cartao">
+      <div class="esq">
+        <div class="orbita" aria-hidden="true">
+          <div class="anel a1"></div>
+          <div class="gira">
+            <div class="sat"><svg viewBox="-24 -24 48 48"><use href="#trevo"/></svg></div>
+            <div class="sat"><svg viewBox="-24 -24 48 48"><use href="#trevo"/></svg></div>
+            <div class="sat"><svg viewBox="-24 -24 48 48"><use href="#trevo"/></svg></div>
+          </div>
+          <div class="avatar"><svg viewBox="-24 -24 48 48"><use href="#trevo"/></svg></div>
+        </div>
+      </div>
+
+      <div class="dir">
+        <p class="nick">trevo</p>
+        <p class="frase">“Fortis fortuna adiuvat.”</p>
+        <span class="canto d">TREVO (333333)</span>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="player" id="player">
+  <button type="button" id="btn" aria-label="Tocar ou pausar a música">
+    <svg class="aro" viewBox="0 0 56 56" aria-hidden="true"><circle class="trilho" cx="28" cy="28" r="25"/><circle class="avanco" id="avanco" cx="28" cy="28" r="25"/></svg>
+    <svg class="toca" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z"/></svg>
+    <svg class="pausa" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5h3v11H3zM8 1.5h3v11H8z"/></svg>
+  </button>
+  <div class="info"><div class="musica">Me, Myself &amp; I</div><div class="artista">G-Eazy x Bebe Rexha</div></div>
+  <div class="onda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <span class="tempo"><span id="t1">0:00</span><em>/</em><span id="t2">0:00</span></span>
+  <button type="button" id="vol" aria-label="Ligar ou desligar o som">
+    <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 7v4h3l4 3V4L5 7z"/><g class="ondas"><path d="M11.5 6.5a3.5 3.5 0 0 1 0 5M13.5 4.5a6.5 6.5 0 0 1 0 9"/></g></svg>
+  </button>
+  <div class="barra" id="barra" role="slider" aria-label="Posição da música"><div class="preench" id="preench"></div></div>
+</div>
+
+<script>
+(function () {
+  var ID = 'K533gW3boIY';
+  var abrir = document.getElementById('abrir');
+  var player = document.getElementById('player');
+  var btn = document.getElementById('btn');
+  var vol = document.getElementById('vol');
+  var barra = document.getElementById('barra');
+  var preench = document.getElementById('preench');
+  var avanco = document.getElementById('avanco');
+  var t1 = document.getElementById('t1'), t2 = document.getElementById('t2');
+  var artista = document.querySelector('.artista');
+  var textoArtista = artista.textContent;
+  var tocando = false, mudo = false, dur = 0, jaTocou = false, recebeu = false, avisoTimer = null;
+
+  // Mostra um aviso curto no lugar do nome do artista (ajuda a ver o que está acontecendo)
+  function aviso(txt, ms) {
+    artista.textContent = txt;
+    clearTimeout(avisoTimer);
+    avisoTimer = setTimeout(function () { artista.textContent = textoArtista; }, ms || 6000);
+  }
+  function marcar(v) { tocando = v; player.classList.toggle('tocando', v); }
+
+  // O xat transforma a tag [youtube:...] em um player; aqui só o localizamos
+  function achar() {
+    return document.querySelector('.oculto iframe') || document.querySelector('iframe[src*="' + ID + '"]');
+  }
+  function enviar(msg) {
+    var f = achar();
+    if (!f || !f.contentWindow) return;
+    try { f.contentWindow.postMessage(JSON.stringify(msg), '*'); } catch (e) {}
+  }
+  function cmd(func, args) { enviar({ event: 'command', func: func, args: args || [] }); }
+  function escutar() { enviar({ event: 'listening', id: 1, channel: 'widget' }); }
+  function tentar() { escutar(); cmd('playVideo'); }
+  function fmt(s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+
+  function urlPlayer() {
+    return 'https://www.youtube.com/embed/' + ID + '?enablejsapi=1&autoplay=1&playsinline=1&rel=0&loop=1&playlist=' + ID;
+  }
+  // Cria (ou recarrega) o player do YouTube com autoplay, direto de um clique da pessoa
+  function carregar() {
+    var f = achar();
+    if (!f) {
+      var caixa = document.querySelector('.oculto');
+      if (!caixa) return false;
+      f = document.createElement('iframe');
+      f.setAttribute('allow', 'autoplay; encrypted-media');
+      f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      f.addEventListener('load', escutar);
+      caixa.appendChild(f);
+    }
+    f.src = urlPlayer();
+    return true;
+  }
+
+  function iniciar() {
+    if (!achar()) carregar();
+    tentar();
+    aviso('Carregando…', 4000);
+    setTimeout(function () { if (!tocando && !jaTocou) tentar(); }, 800);
+    setTimeout(function () { if (!tocando && !jaTocou) tentar(); }, 2000);
+    setTimeout(function () { if (!recebeu) aviso('Sem resposta do YouTube', 8000); }, 5000);
+  }
+
+  // clique no trevo (ou em qualquer ponto da tela de abertura): abre o espaço e toca
+  abrir.addEventListener('change', function () { if (abrir.checked) iniciar(); });
+  document.querySelector('.abertura').addEventListener('click', function (e) {
+    if (abrir.checked || e.target.closest('.trevo-botao')) return;
+    abrir.checked = true;
+    abrir.dispatchEvent(new Event('change'));
+  });
+  // já dentro do espaço: se a música ainda não começou, o primeiro clique em qualquer canto a inicia
+  document.addEventListener('click', function (e) {
+    if (abrir.checked && !jaTocou && !e.target.closest('#player')) iniciar();
+  });
+
+  window.addEventListener('message', function (e) {
+    var f = achar();
+    if (!f || e.source !== f.contentWindow) return;
+    var d;
+    try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
+    if (!d) return;
+    recebeu = true;
+    if (d.event === 'onError') {
+      var c = d.info;
+      aviso((c === 101 || c === 150) ? 'Vídeo não permite incorporação' : 'Erro ' + c + ' do YouTube', 9000);
+      marcar(false);
+      return;
+    }
+    var info = (d.info && typeof d.info === 'object') ? d.info : {};
+    if (typeof info.duration === 'number' && info.duration > 0) { dur = info.duration; t2.textContent = fmt(dur); }
+    if (typeof info.currentTime === 'number') {
+      t1.textContent = fmt(info.currentTime);
+      if (dur) {
+        var r = Math.min(1, info.currentTime / dur);
+        preench.style.width = (r * 100) + '%';
+        avanco.style.strokeDashoffset = 157.08 * (1 - r);
+      }
+    }
+    var estado = d.event === 'onStateChange' ? d.info : info.playerState;
+    if (typeof estado !== 'number') return;
+    if (estado === 0) { cmd('seekTo', [0, true]); cmd('playVideo'); }
+    marcar(estado === 1 || estado === 3);
+    if (estado === 1) jaTocou = true;
+  });
+
+  // Botão de play/pause: se o player responde, usa os comandos dele;
+  // se não responde, recarrega o player com autoplay (o clique é o "gesto" que o navegador exige)
+  btn.addEventListener('click', function () {
+    if (recebeu) { escutar(); cmd(tocando ? 'pauseVideo' : 'playVideo'); return; }
+    if (!tocando) {
+      if (carregar()) { marcar(true); aviso('Carregando…', 4000); }
+      else aviso('Player indisponível', 5000);
+    } else {
+      var f = achar();
+      if (f) f.src = 'about:blank';
+      marcar(false);
+    }
+  });
+  vol.addEventListener('click', function () { mudo = !mudo; cmd(mudo ? 'mute' : 'unMute'); vol.classList.toggle('mudo', mudo); });
+  barra.addEventListener('click', function (e) {
+    if (!dur) return;
+    var r = barra.getBoundingClientRect();
+    cmd('seekTo', [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur, true]);
+  });
+})();
+</script>
+
+</body>
+</html>
