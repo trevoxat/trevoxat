@@ -213,10 +213,10 @@
 </div>
 
 <!-- Música: player direto em MP3 (sem tag do xat, sem autoplay).
-     Modo teste local: deixe "musica.mp3" na mesma pasta deste index.html.
-     Para o xatspace, troque por uma URL raw, ex.:
-     https://raw.githubusercontent.com/USUARIO/REPO/main/musica.mp3 -->
-<audio id="audio" loop preload="metadata" src="musica.mp3"></audio>
+     Para o xatspace, cole a URL raw na variável MP3_URL do script abaixo.
+     Ex.: https://raw.githubusercontent.com/USUARIO/REPO/main/musica.mp3
+     (deixe MP3_URL vazia para testar local com musica.mp3) -->
+<audio id="audio" loop preload="metadata"></audio>
 
 <main class="espaco">
   <div class="fundo" aria-hidden="true">
@@ -264,9 +264,22 @@
 
 <script>
 (function () {
+  // Cole aqui a URL DIRETA (raw/https) do .mp3 para o xatspace.
+  // Deixe vazia para testar local com musica.mp3 ao lado do index.html.
+  var MP3_URL = 'https://raw.githubusercontent.com/trevoxat/musica-xatspace/main/G-Eazy-X-Bebe-Rexha-Me-Myself-I.mp3';
+
   var abrir = document.getElementById('abrir');
   var player = document.getElementById('player');
   var audio = document.getElementById('audio');
+  // Se o xatspace remover a tag <audio>, criamos ela pelo JS (que já funciona no seu espaço)
+  if (!audio) {
+    audio = document.createElement('audio');
+    audio.id = 'audio';
+    document.body.appendChild(audio);
+  }
+  audio.loop = true;
+  audio.preload = 'metadata';
+  audio.src = MP3_URL || 'musica.mp3';
   var btn = document.getElementById('btn');
   var vol = document.getElementById('vol');
   var barra = document.getElementById('barra');
@@ -297,8 +310,8 @@
 
   // Toca somente a partir de um clique (o navegador exige gesto do usuário para áudio)
   function iniciar() {
-    if (!audio || !audio.src || audio.src.indexOf('COLOQUE_A_URL') !== -1) {
-      aviso('Cole a URL do MP3', 8000);
+    if (!audio || !audio.src) {
+      aviso('Configure a URL do MP3', 8000);
       return;
     }
     var p = audio.play();
@@ -326,7 +339,7 @@
   audio.addEventListener('pause', function () { marcar(false); });
   audio.addEventListener('ended', function () { marcar(false); atualizarProgresso(); });
   audio.addEventListener('error', function () {
-    aviso('Erro ao carregar o MP3', 8000);
+    aviso('Erro no MP3 — veja MP3_URL', 8000);
     marcar(false);
   });
 
