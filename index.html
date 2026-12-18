@@ -47,11 +47,6 @@
   #abrir:checked ~ .espaco { opacity: 1; visibility: visible; transition-delay: .5s; }
   #abrir:checked ~ .player { opacity: 1; pointer-events: auto; transition-delay: 1.2s; }
 
-  /* Vídeo da música: fica carregado por baixo de tudo, coberto, só para dar o som */
-  .oculto { position: fixed; left: 0; bottom: 0; width: 240px; height: 135px; z-index: 1; overflow: hidden; font-size: 1px; color: transparent; }
-  .oculto iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
-  .oculto::after { content: ""; position: absolute; inset: 0; background: var(--abismo); }
-
   /* ---------- ESPAÇO ---------- */
   .espaco {
     position: fixed; inset: 0; z-index: 2; display: flex; overflow: auto;
@@ -212,13 +207,16 @@
 <input type="checkbox" id="abrir" aria-label="Abrir o espaço">
 
 <div class="abertura">
-  <label for="abrir" class="trevo-botao" title="">
+  <label for="abrir" class="trevo-botao" title="Clique no trevo">
     <svg viewBox="-24 -24 48 48" role="img" aria-label="Trevo de quatro folhas. Clique para entrar"><use href="#trevo"/></svg>
   </label>
 </div>
 
-<!-- Música (tag do xat, player invisível 000:000): tenta tocar sozinha e, se o navegador bloquear, o primeiro clique na página inicia -->
-<div class="oculto">[youtube:000:000:K533gW3boIY:autoplay=1&loop=1&playlist=K533gW3boIY&enablejsapi=1]</div>
+<!-- Música: player direto em MP3 (sem tag do xat, sem autoplay).
+     Modo teste local: deixe "musica.mp3" na mesma pasta deste index.html.
+     Para o xatspace, troque por uma URL raw, ex.:
+     https://raw.githubusercontent.com/USUARIO/REPO/main/musica.mp3 -->
+<audio id="audio" loop preload="metadata" src="musica.mp3"></audio>
 
 <main class="espaco">
   <div class="fundo" aria-hidden="true">
@@ -242,7 +240,7 @@
 
       <div class="dir">
         <p class="nick">trevo</p>
-        <p class="frase">“fortis fortuna adiuvat.”</p>
+        <p class="frase">“Fortis fortuna adiuvat.”</p>
         <span class="canto d">TREVO (333333)</span>
       </div>
     </section>
@@ -266,9 +264,9 @@
 
 <script>
 (function () {
-  var ID = 'K533gW3boIY';
   var abrir = document.getElementById('abrir');
   var player = document.getElementById('player');
+  var audio = document.getElementById('audio');
   var btn = document.getElementById('btn');
   var vol = document.getElementById('vol');
   var barra = document.getElementById('barra');
@@ -277,118 +275,87 @@
   var t1 = document.getElementById('t1'), t2 = document.getElementById('t2');
   var artista = document.querySelector('.artista');
   var textoArtista = artista.textContent;
-  var tocando = false, mudo = false, dur = 0, jaTocou = false, recebeu = false, avisoTimer = null;
+  var tocando = false, dur = 0, avisoTimer = null;
 
-  // Mostra um aviso curto no lugar do nome do artista (ajuda a ver o que está acontecendo)
+  // Mostra um aviso curto no lugar do nome do artista
   function aviso(txt, ms) {
     artista.textContent = txt;
     clearTimeout(avisoTimer);
     avisoTimer = setTimeout(function () { artista.textContent = textoArtista; }, ms || 6000);
   }
   function marcar(v) { tocando = v; player.classList.toggle('tocando', v); }
-
-  // O xat transforma a tag [youtube:...] em um player; aqui só o localizamos
-  function achar() {
-    return document.querySelector('.oculto iframe') || document.querySelector('iframe[src*="' + ID + '"]');
-  }
-  function enviar(msg) {
-    var f = achar();
-    if (!f || !f.contentWindow) return;
-    try { f.contentWindow.postMessage(JSON.stringify(msg), '*'); } catch (e) {}
-  }
-  function cmd(func, args) { enviar({ event: 'command', func: func, args: args || [] }); }
-  function escutar() { enviar({ event: 'listening', id: 1, channel: 'widget' }); }
-  function tentar() { escutar(); cmd('playVideo'); }
   function fmt(s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
 
-  function urlPlayer() {
-    return 'https://www.youtube.com/embed/' + ID + '?enablejsapi=1&autoplay=1&playsinline=1&rel=0&loop=1&playlist=' + ID;
-  }
-  // Cria (ou recarrega) o player do YouTube com autoplay, direto de um clique da pessoa
-  function carregar() {
-    var f = achar();
-    if (!f) {
-      var caixa = document.querySelector('.oculto');
-      if (!caixa) return false;
-      f = document.createElement('iframe');
-      f.setAttribute('allow', 'autoplay; encrypted-media');
-      f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-      f.addEventListener('load', escutar);
-      caixa.appendChild(f);
+  function atualizarProgresso() {
+    t1.textContent = fmt(audio.currentTime);
+    if (dur && isFinite(dur)) {
+      var r = Math.min(1, audio.currentTime / dur);
+      preench.style.width = (r * 100) + '%';
+      avanco.style.strokeDashoffset = 157.08 * (1 - r);
     }
-    f.src = urlPlayer();
-    return true;
   }
 
+  // Toca somente a partir de um clique (o navegador exige gesto do usuário para áudio)
   function iniciar() {
-    if (!achar()) carregar();
-    tentar();
-    aviso('Carregando…', 4000);
-    setTimeout(function () { if (!tocando && !jaTocou) tentar(); }, 800);
-    setTimeout(function () { if (!tocando && !jaTocou) tentar(); }, 2000);
-    setTimeout(function () { if (!recebeu) aviso('Sem resposta do YouTube', 8000); }, 5000);
-  }
-
-  // clique no trevo (ou em qualquer ponto da tela de abertura): abre o espaço e toca
-  abrir.addEventListener('change', function () { if (abrir.checked) iniciar(); });
-  document.querySelector('.abertura').addEventListener('click', function (e) {
-    if (abrir.checked || e.target.closest('.trevo-botao')) return;
-    abrir.checked = true;
-    abrir.dispatchEvent(new Event('change'));
-  });
-  // já dentro do espaço: se a música ainda não começou, o primeiro clique em qualquer canto a inicia
-  document.addEventListener('click', function (e) {
-    if (abrir.checked && !jaTocou && !e.target.closest('#player')) iniciar();
-  });
-
-  window.addEventListener('message', function (e) {
-    var f = achar();
-    if (!f || e.source !== f.contentWindow) return;
-    var d;
-    try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (err) { return; }
-    if (!d) return;
-    recebeu = true;
-    if (d.event === 'onError') {
-      var c = d.info;
-      aviso((c === 101 || c === 150) ? 'Vídeo não permite incorporação' : 'Erro ' + c + ' do YouTube', 9000);
-      marcar(false);
+    if (!audio || !audio.src || audio.src.indexOf('COLOQUE_A_URL') !== -1) {
+      aviso('Cole a URL do MP3', 8000);
       return;
     }
-    var info = (d.info && typeof d.info === 'object') ? d.info : {};
-    if (typeof info.duration === 'number' && info.duration > 0) { dur = info.duration; t2.textContent = fmt(dur); }
-    if (typeof info.currentTime === 'number') {
-      t1.textContent = fmt(info.currentTime);
-      if (dur) {
-        var r = Math.min(1, info.currentTime / dur);
-        preench.style.width = (r * 100) + '%';
-        avanco.style.strokeDashoffset = 157.08 * (1 - r);
-      }
+    var p = audio.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(function () { aviso('Clique para tocar', 6000); });
     }
-    var estado = d.event === 'onStateChange' ? d.info : info.playerState;
-    if (typeof estado !== 'number') return;
-    if (estado === 0) { cmd('seekTo', [0, true]); cmd('playVideo'); }
-    marcar(estado === 1 || estado === 3);
-    if (estado === 1) jaTocou = true;
+  }
+
+  audio.addEventListener('loadedmetadata', function () {
+    if (isFinite(audio.duration) && audio.duration > 0) {
+      dur = audio.duration;
+      t2.textContent = fmt(dur);
+    }
+    atualizarProgresso();
+  });
+  audio.addEventListener('durationchange', function () {
+    if (isFinite(audio.duration) && audio.duration > 0) {
+      dur = audio.duration;
+      t2.textContent = fmt(dur);
+    }
+  });
+  audio.addEventListener('timeupdate', atualizarProgresso);
+  audio.addEventListener('play', function () { marcar(true); });
+  audio.addEventListener('playing', function () { marcar(true); });
+  audio.addEventListener('pause', function () { marcar(false); });
+  audio.addEventListener('ended', function () { marcar(false); atualizarProgresso(); });
+  audio.addEventListener('error', function () {
+    aviso('Erro ao carregar o MP3', 8000);
+    marcar(false);
   });
 
-  // Botão de play/pause: se o player responde, usa os comandos dele;
-  // se não responde, recarrega o player com autoplay (o clique é o "gesto" que o navegador exige)
-  btn.addEventListener('click', function () {
-    if (recebeu) { escutar(); cmd(tocando ? 'pauseVideo' : 'playVideo'); return; }
-    if (!tocando) {
-      if (carregar()) { marcar(true); aviso('Carregando…', 4000); }
-      else aviso('Player indisponível', 5000);
-    } else {
-      var f = achar();
-      if (f) f.src = 'about:blank';
-      marcar(false);
-    }
+  // clique no trevo (ou em qualquer ponto da tela de abertura): só abre o espaço (sem autoplay)
+  var abertura = document.querySelector('.abertura');
+  if (abertura) abertura.addEventListener('click', function (e) {
+    if (abrir.checked || e.target.closest('.trevo-botao')) return;
+    abrir.checked = true;
   });
-  vol.addEventListener('click', function () { mudo = !mudo; cmd(mudo ? 'mute' : 'unMute'); vol.classList.toggle('mudo', mudo); });
+  // já dentro do espaço: cada clique na página (fora do player) inicia a música
+  document.addEventListener('click', function (e) {
+    if (!abrir.checked) return;
+    if (e.target.closest('#player') || e.target.closest('.abertura')) return;
+    if (audio.paused) iniciar();
+  });
+
+  // Botão do player: play/pause
+  btn.addEventListener('click', function () {
+    if (audio.paused) iniciar();
+    else audio.pause();
+  });
+  vol.addEventListener('click', function () {
+    audio.muted = !audio.muted;
+    vol.classList.toggle('mudo', audio.muted);
+  });
   barra.addEventListener('click', function (e) {
-    if (!dur) return;
+    if (!dur || !isFinite(dur)) return;
     var r = barra.getBoundingClientRect();
-    cmd('seekTo', [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur, true]);
+    audio.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur;
   });
 })();
 </script>
