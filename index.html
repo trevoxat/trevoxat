@@ -97,10 +97,11 @@
   .a1 { inset: 0; }
   .gira { position: absolute; inset: 0; animation: girar 18s linear infinite; }
   .sat { position: absolute; inset: 0; }
-  .sat:nth-child(2) { transform: rotate(120deg); }
-  .sat:nth-child(3) { transform: rotate(240deg); }
+  .sat:nth-child(2) { transform: rotate(90deg); }
+  .sat:nth-child(3) { transform: rotate(180deg); }
+  .sat:nth-child(4) { transform: rotate(270deg); }
   .sat svg { position: absolute; left: 50%; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; overflow: visible;
-    fill: var(--bruma); color: var(--bruma); stroke: none; filter: drop-shadow(0 0 5px rgba(127,166,255,.9)); }
+    fill: var(--cor-id); color: var(--cor-id); stroke: none; filter: drop-shadow(0 0 5px rgba(127,166,255,.6)); }
   @keyframes girar { to { transform: rotate(360deg); } }
   .avatar { position: absolute; inset: 18%; border-radius: 50%; display: flex; align-items: center; justify-content: center;
     background: radial-gradient(circle at 40% 35%, #10265a, #030814 78%);
@@ -229,6 +230,7 @@
         <div class="orbita" aria-hidden="true">
           <div class="anel a1"></div>
           <div class="gira">
+            <div class="sat"><svg viewBox="-24 -24 48 48"><use href="#trevo"/></svg></div>
             <div class="sat"><svg viewBox="-24 -24 48 48"><use href="#trevo"/></svg></div>
             <div class="sat"><svg viewBox="-24 -24 48 48"><use href="#trevo"/></svg></div>
             <div class="sat"><svg viewBox="-24 -24 48 48"><use href="#trevo"/></svg></div>
