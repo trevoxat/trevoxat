@@ -210,7 +210,7 @@
 <input type="checkbox" id="abrir" aria-label="Abrir o espaço">
 
 <div class="abertura">
-  <label for="abrir" class="trevo-botao" title="Clique no trevo">
+  <label for="abrir" class="trevo-botao">
     <svg viewBox="-24 -24 48 48" role="img" aria-label="Trevo de quatro folhas. Clique para entrar"><use href="#trevo"/></svg>
   </label>
 </div>
@@ -371,9 +371,15 @@
     marcar(false);
   });
 
+  // Se a pessoa não clicar em 5 segundos, a abertura some sozinha e mostra o xatspace
+  var timerAbertura = setTimeout(function () {
+    if (!abrir.checked) abrir.checked = true;
+  }, 5000);
+
   // clique no trevo (ou em qualquer ponto da tela de abertura): só abre o espaço (sem autoplay)
   var abertura = document.querySelector('.abertura');
   if (abertura) abertura.addEventListener('click', function (e) {
+    clearTimeout(timerAbertura);
     if (abrir.checked || e.target.closest('.trevo-botao')) return;
     abrir.checked = true;
   });
