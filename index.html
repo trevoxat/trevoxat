@@ -12,6 +12,7 @@
     --bruma: #7fa6ff;
     --gelo: #d6e4ff;
     --linha: rgba(127,166,255,.22);
+    --cor-id: rgba(127,166,255,.45);
     --tam-trevo: clamp(110px, 28vmin, 190px);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -87,6 +88,8 @@
   .dir { padding: clamp(26px, 5vmin, 50px); display: flex; flex-direction: column; justify-content: center; gap: 1.3rem; }
   .canto { position: absolute; bottom: 18px; font-size: .62rem; letter-spacing: .25em; color: rgba(127,166,255,.45); font-family: Verdana, "Tiresias Screenfont", Geneva, Arial, sans-serif; }
   .canto.d { right: 26px; }
+  .copiar-id { color: var(--cor-id); cursor: pointer; user-select: none; transition: color .3s ease; }
+  .copiar-id:hover { color: rgba(127,166,255,.85); }
 
   /* Avatar com órbitas */
   .orbita { position: relative; width: min(300px, 70%); aspect-ratio: 1; }
@@ -109,13 +112,13 @@
   }
 
   /* Nick (preto com luz azul pulsando) */
-  .nick { display: inline-block; align-self: flex-start; transform-origin: left center;
-    color: #000; font-family: "Times New Roman", Times, Georgia, serif; font-style: italic; font-weight: 400;
-    font-size: clamp(2.8rem, 8.5vmin, 4.6rem); letter-spacing: .03em; line-height: 1.1;
-    -webkit-text-stroke: 1px rgba(150,200,255,.6);
-    text-shadow: 0 0 5px rgba(105,175,255,.82), 0 0 12px rgba(70,145,255,.58), 0 0 26px rgba(47,123,255,.42); }
+  .nick { display: inline-block; align-self: center; text-align: center; transform: translateY(-28px);
+    color: var(--cor-id); font-family: "Times New Roman", Times, Georgia, serif; font-style: italic; font-weight: 400;
+    font-size: clamp(2.8rem, 8.5vmin, 4.6rem); letter-spacing: .03em; line-height: 1.1; }
   .frase { font-size: clamp(1.1rem, 2.6vmin, 1.5rem); line-height: 1.6; font-style: italic;
-    font-family: Georgia, "Times New Roman", serif; color: rgba(214,228,255,.88); }
+    font-family: Georgia, "Times New Roman", serif; color: rgba(214,228,255,.88); text-align: center;
+    transform: translateY(-28px); }
+  .aspas { color: var(--cor-id); }
 
   /* ---------- PLAYER ---------- */
   .player { position: fixed; left: 50%; bottom: 3vmin; transform: translateX(-50%); z-index: 4;
@@ -240,8 +243,8 @@
 
       <div class="dir">
         <p class="nick">trevo</p>
-        <p class="frase">“fortis fortuna adiuvat.”</p>
-        <span class="canto d">TREVO (333333)</span>
+        <p class="frase"><span class="aspas">“</span>fortis fortuna adiuvat.<span class="aspas">”</span></p>
+        <span class="canto d copiar-id" id="copiarId" title="Clique para copiar o ID">ID: 333333</span>
       </div>
     </section>
   </div>
@@ -308,6 +311,31 @@
     }
   }
 
+  // Copia o ID ao clicar no "ID: 333333"
+  var copiarId = document.getElementById('copiarId');
+  if (copiarId) copiarId.addEventListener('click', function () {
+    function copied() {
+      var antigo = copiarId.textContent;
+      copiarId.textContent = 'Copiado!';
+      setTimeout(function () { copiarId.textContent = antigo; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = '333333';
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); copied(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText('333333').then(copied).catch(fallback);
+    } else {
+      fallback();
+    }
+  });
+
   // Toca somente a partir de um clique (o navegador exige gesto do usuário para áudio)
   function iniciar() {
     if (!audio || !audio.src) {
@@ -352,7 +380,7 @@
   // já dentro do espaço: cada clique na página (fora do player) inicia a música
   document.addEventListener('click', function (e) {
     if (!abrir.checked) return;
-    if (e.target.closest('#player') || e.target.closest('.abertura')) return;
+    if (e.target.closest('#player') || e.target.closest('.abertura') || e.target.closest('.copiar-id')) return;
     if (audio.paused) iniciar();
   });
 
