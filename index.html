@@ -386,7 +386,7 @@
   // já dentro do espaço: cada clique na página (fora do player) inicia a música
   document.addEventListener('click', function (e) {
     if (!abrir.checked) return;
-    if (e.target.closest('#player') || e.target.closest('.abertura') || e.target.closest('.copiar-id')) return;
+    if (e.target.closest('#player') || e.target.closest('.abertura')) return;
     if (audio.paused) iniciar();
   });
 
