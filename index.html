@@ -267,7 +267,7 @@
 (function () {
   // Cole aqui a URL DIRETA (raw/https) do .mp3 para o xatspace.
   // Deixe vazia para testar local com musica.mp3 ao lado do index.html.
-  var MP3_URL = 'https://raw.githubusercontent.com/trevoxat/musica-xatspace/main/G-Eazy-X-Bebe-Rexha-Me-Myself-I.mp3';
+  var MP3_URL = 'https://raw.githubusercontent.com/trevoxat/musica-xatspace/main/musica.mp3';
 
   var abrir = document.getElementById('abrir');
   var player = document.getElementById('player');
@@ -374,7 +374,7 @@
     if (!abrir.checked) abrir.checked = true;
   }, 5000);
 
-  // clique no trevo (ou em qualquer ponto da tela de abertura): só abre o espaço (sem autoplay)
+  // clique no trevo (ou em qualquer ponto da tela de abertura): só abre o espaço, sem iniciar a música
   var abertura = document.querySelector('.abertura');
   if (abertura) abertura.addEventListener('click', function (e) {
     clearTimeout(timerAbertura);
