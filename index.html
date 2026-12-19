@@ -120,6 +120,11 @@
     font-family: Georgia, "Times New Roman", serif; color: rgba(214,228,255,.88); text-align: center;
     transform: translateY(-28px); }
   .aspas { color: var(--cor-id); }
+  .frase-texto { display: inline-block; animation: respirar-frase 4s ease-in-out infinite; }
+  @keyframes respirar-frase {
+    0%, 100% { opacity: .15; }
+    50% { opacity: 1; }
+  }
 
   /* ---------- PLAYER ---------- */
   .player { position: fixed; left: 50%; bottom: 3vmin; transform: translateX(-50%); z-index: 4;
@@ -241,7 +246,7 @@
 
       <div class="dir">
         <p class="nick">trevo</p>
-        <p class="frase"><span class="aspas">“</span>fortis fortuna adiuvat.<span class="aspas">”</span></p>
+        <p class="frase"><span class="aspas">“</span><span class="frase-texto">fortis fortuna adiuvat.</span><span class="aspas">”</span></p>
         <span class="canto d copiar-id" id="copiarId" title="Clique para copiar o ID">ID: 333333</span>
       </div>
     </section>
